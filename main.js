@@ -78,6 +78,10 @@
   /* Simple spam checks: a field people never see, and a minimum time on the page */
   function looksAutomated(form) { return form.elements.website.value !== '' || Date.now() - openedAt < 3000; }
 
+  /* The fake entries so far used names like "fJiFxGwyOjAaLCJaDjqcHYTS": long, no
+     spaces, capitals scattered through the word */
+  function looksRandom(name) { return /^[A-Za-z]{14,}$/.test(name) && (name.match(/[a-z][A-Z]/g) || []).length >= 3; }
+
   /* Google does not let a website read its reply, so a network failure can be
      shown but a rejected entry cannot. The thank-you text gives an email fallback. */
   function send(form, answers, err) {
@@ -85,6 +89,7 @@
       err.textContent = 'Please wait a moment and try again, or email us at ' + EMAIL + '.';
       return;
     }
+    if (looksRandom(answers.name)) { err.textContent = 'Please check your name and add a space between first and last names, or email us at ' + EMAIL + '.'; return; }
     err.textContent = '';
     var data = new URLSearchParams();
     Object.keys(answers).forEach(function (k) {
@@ -95,6 +100,7 @@
     btn.disabled = true; btn.textContent = 'Sending…';
     fetch(GOOGLE_FORM.actionUrl, { method: 'POST', mode: 'no-cors', body: data }).then(function () {
       var ok = document.getElementById(form.getAttribute('data-success'));
+      if (window.gtag) window.gtag('event', 'generate_lead', { form_name: form.id });
       form.reset();
       ok.style.display = 'block';
       ok.scrollIntoView({ block: 'center' });
