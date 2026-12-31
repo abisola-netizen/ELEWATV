@@ -304,18 +304,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 }
 
 /* Services page */
-.svc-top{padding-bottom:40px}.svc-top .h2{margin-top:0}
-.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.jump a{border:2px solid currentColor;padding:8px 14px;font-family:'Syne',sans-serif;font-weight:600;font-size:13px}
-.jump a{color:var(--ink);text-decoration:none}.jump a:hover{background:var(--ink);color:var(--bg)}
-.chips{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;margin:0;padding:0}.chips li{border-top:2px solid currentColor;padding-top:8px;font-weight:500;font-size:16px}
-.svc{padding:64px 0;scroll-margin-top:72px}
-.svc.amber{background:var(--primary)}.svc.dark{background:var(--ink);color:var(--bg)}
-.svc.dark .btn-ghost{color:var(--bg);border-color:var(--bg)}
-.svc-inner{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;align-items:center}
-.svc-media img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:center 25%;border:2px solid var(--ink)}
-.svc-media img.art{aspect-ratio:auto;height:auto;border:0}
-.svc.flip .svc-media{order:2}
-.svc-text .h2{margin:0 0 12px}.svc-text p{margin:0 0 22px;font-size:19px}
-@media (max-width:800px){.svc{padding:48px 0}.svc-inner{grid-template-columns:minmax(0,1fr);gap:28px}.svc.flip .svc-media{order:0}}
+.offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 32px}
+.offer img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.offer h2{font-size:clamp(24px,2.6vw,34px);line-height:1.1;margin:20px 0 6px}
+.offer p{margin:0;color:var(--body)}
+.clients{border-bottom:2px solid var(--ink)}
+.client{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,3fr);gap:8px 32px;align-items:baseline;border-top:2px solid var(--ink);padding:26px 0}
+.client h3{font-size:clamp(20px,2.2vw,28px);line-height:1.15}
+.client p{margin:0;color:var(--body)}
+.client div{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:flex-end}
+.client a{color:var(--ink);font-weight:500;text-underline-offset:4px}.client a:hover{color:var(--red)}
+@media (max-width:800px){.offers{gap:36px 16px}.client{grid-template-columns:minmax(0,1fr)}.client div{justify-content:flex-start}}
+@media (max-width:600px){.offers{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:932px){.hero-media{max-width:480px}}
+.hero.hero-short:has(.hero-art) h1{font-size:clamp(30px,3.7vw,48px)}
