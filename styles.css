@@ -55,6 +55,8 @@ h1,h2,h3,h4{font-family:'Syne',sans-serif;font-weight:800;margin:0}
 .hero.dark{background:var(--ink);color:var(--bg)}
 .hero-inner{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding-top:72px;padding-bottom:80px}
 .hero-short .hero-inner{padding-top:48px;padding-bottom:56px}
+.hero-short .hero-text{flex-basis:480px}.hero.hero-short h1{font-size:clamp(32px,4.6vw,60px)}
+.hero-art{flex:1 1 380px;min-width:0}.hero-art img{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
 .hero-text{flex:1 1 560px;min-width:0}
 .hero h1{margin-top:28px;font-size:clamp(36px,6.2vw,92px);line-height:.98;letter-spacing:-.02em;overflow-wrap:anywhere}
 .hero h1 span{display:block}
@@ -218,7 +220,7 @@ h1,h2,h3,h4{font-family:'Syne',sans-serif;font-weight:800;margin:0}
   .hero .tag{animation:fadeIn .6s ease both}
   .hero p{animation:rise .8s .55s cubic-bezier(.2,.7,.2,1) both}
   .hero-ctas{animation:rise .8s .68s cubic-bezier(.2,.7,.2,1) both}
-  .hero-media img,.hero-single{animation:popIn 1s .35s cubic-bezier(.2,.7,.2,1) both}
+  .hero-media img,.hero-single,.hero-art{animation:popIn 1s .35s cubic-bezier(.2,.7,.2,1) both}
   .hero-media img:nth-child(2){animation-delay:.55s}
 
   /* Scroll reveal (classes added by main.js) */
