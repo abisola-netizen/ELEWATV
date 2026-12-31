@@ -4,54 +4,18 @@
 
   var EMAIL = 'Info@elewatv.com';
 
-  /* ================= GOOGLE FORM (optional) =================
-     Leave actionUrl empty and enquiries open the visitor's email app with
-     the details filled in, addressed to Info@elewatv.com. To collect them in a Google Form instead:
-     1. Make the form, open it, 3-dot menu -> "Get pre-filled link".
-     2. Fill dummy answers, "Get link"; each field shows as entry.XXXXXXXXX.
-     3. Paste the form URL below with "viewform" swapped for "formResponse",
-        and replace each entry ID. */
-  var GOOGLE_FORMS = {
-    enquiry: {
-      /* "Kickstart Your Project With Elewa" Google Form */
-      actionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdchxdAqb_l8esnT2IIjfsrAhl8ONuY8XTMBsOn9A0J4DwKtg/formResponse',
-      entries: { name: 'entry.212281732', company: 'entry.1904072816', email: 'entry.1499351472', phone: 'entry.1301562687',
-                 services: 'entry.345344351', goals: 'entry.851275440', budget: 'entry.1858177341', timeline: 'entry.1929292914' }
-    },
-    fund: {
-      actionUrl: '',
-      entries: { name: 'entry.111111111', email: 'entry.222222222', projectTitle: 'entry.333333333',
-                 format: 'entry.444444444', synopsis: 'entry.555555555', stage: 'entry.666666666' }
-    }
+  /* Both website forms go to the "Kickstart Your Project With Elewa" Google Form.
+     Film submissions are marked "FILM SUBMISSION" in the company field. */
+  var GOOGLE_FORM = {
+    actionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdchxdAqb_l8esnT2IIjfsrAhl8ONuY8XTMBsOn9A0J4DwKtg/formResponse',
+    entries: { name: 'entry.212281732', company: 'entry.1904072816', email: 'entry.1499351472', phone: 'entry.1301562687',
+               services: 'entry.345344351', goals: 'entry.851275440', budget: 'entry.1858177341', timeline: 'entry.1929292914' }
   };
 
-  /* ================= CONTENT PROTECTION =================
-     Blocks right-click, text selection, copying, dragging images, saving,
-     printing and view-source shortcuts. Nothing on a public website can stop
-     screenshots or a determined person, but this stops casual copying. */
-  function isField(el) { return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable); }
-  document.addEventListener('contextmenu', function (e) { if (!isField(e.target)) e.preventDefault(); });
-  ['copy', 'cut'].forEach(function (ev) {
-    document.addEventListener(ev, function (e) {
-      if (isField(e.target)) return;
-      e.preventDefault();
-      if (e.clipboardData) e.clipboardData.setData('text/plain', '\u00a9 ELEWA TV \u2014 elewatv.com');
-    });
-  });
-  document.addEventListener('selectstart', function (e) { if (!isField(e.target)) e.preventDefault(); });
-  document.addEventListener('dragstart', function (e) { if (e.target.tagName === 'IMG' || e.target.tagName === 'A') e.preventDefault(); });
-  document.addEventListener('keydown', function (e) {
-    var k = (e.key || '').toLowerCase();
-    var mod = e.ctrlKey || e.metaKey;
-    if (e.key === 'F12' ||
-        (mod && ['s', 'u', 'p'].indexOf(k) !== -1) ||
-        (mod && e.shiftKey && ['i', 'j', 'c'].indexOf(k) !== -1) ||
-        (mod && e.altKey && ['i', 'j', 'c', 'u'].indexOf(k) !== -1) ||
-        (mod && ['c', 'x', 'a'].indexOf(k) !== -1 && !isField(e.target))) {
-      e.preventDefault();
-    }
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('img'), function (img) { img.setAttribute('draggable', 'false'); });
+  /* Photos can't be dragged out or saved by right-click. Text stays selectable,
+     so clients can copy contact details and print pages. */
+  document.addEventListener('contextmenu', function (e) { if (e.target.tagName === 'IMG') e.preventDefault(); });
+  document.addEventListener('dragstart', function (e) { if (e.target.tagName === 'IMG') e.preventDefault(); });
 
   /* ================= NAV ================= */
   var toggle = document.getElementById('navToggle');
@@ -73,13 +37,21 @@
   /* ================= VIDEOS ================= */
   var modal = document.getElementById('videoModal');
   var frame = modal ? modal.querySelector('.frame') : null;
+  var lastFocus = null;
   function openVideo(id) {
     if (!modal || !frame) { window.open('https://www.youtube.com/watch?v=' + id, '_blank'); return; }
     frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id +
       '?rel=0&modestbranding=1&autoplay=1" title="ELEWA TV video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    lastFocus = document.activeElement;
     modal.classList.add('open');
+    modal.querySelector('.video-close').focus();
   }
-  function closeVideo() { if (modal) { modal.classList.remove('open'); if (frame) frame.innerHTML = ''; } }
+  function closeVideo() {
+    if (!modal || !modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    if (frame) frame.innerHTML = '';
+    if (lastFocus) lastFocus.focus();
+  }
   Array.prototype.forEach.call(document.querySelectorAll('[data-video]'), function (el) {
     el.addEventListener('click', function (e) { e.preventDefault(); openVideo(el.getAttribute('data-video')); });
   });
@@ -89,99 +61,92 @@
     if (vc) vc.addEventListener('click', closeVideo);
   }
 
-  /* ================= PRIVACY ================= */
-  var privacy = document.getElementById('privacyModal');
-  Array.prototype.forEach.call(document.querySelectorAll('[data-open-privacy]'), function (b) {
-    b.addEventListener('click', function () { if (privacy) privacy.classList.add('open'); });
-  });
-  if (privacy) {
-    privacy.addEventListener('click', function (e) { if (e.target === privacy || e.target.classList.contains('close')) privacy.classList.remove('open'); });
-  }
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeVideo(); if (privacy) privacy.classList.remove('open'); }
+    if (!modal || !modal.classList.contains('open')) return;
+    if (e.key === 'Escape') closeVideo();
+    /* Keep keyboard focus inside the player while it is open */
+    if (e.key === 'Tab' && document.activeElement === modal.querySelector('.video-close') && e.shiftKey) {
+      e.preventDefault(); frame.querySelector('iframe').focus();
+    }
   });
 
-  /* ================= PARTNER FILTERS ================= */
-  var filters = document.querySelectorAll('.partner-filters button');
-  Array.prototype.forEach.call(filters, function (btn) {
-    btn.addEventListener('click', function () {
-      var f = btn.getAttribute('data-filter');
-      Array.prototype.forEach.call(filters, function (b) { b.classList.toggle('on', b === btn); });
-      Array.prototype.forEach.call(document.querySelectorAll('.partner'), function (p) {
-        var types = p.getAttribute('data-type') || '';
-        p.style.display = (f === 'all' || types.indexOf(f) !== -1) ? '' : 'none';
-      });
-    });
-  });
+  var printBtn = document.getElementById('printBtn');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
 
   /* ================= FORMS ================= */
-  function fieldsOf(form) {
-    var out = {};
-    Array.prototype.forEach.call(form.elements, function (el) { if (el.name) out[el.name] = el.value.trim(); });
-    return out;
+  var openedAt = Date.now();
+  /* Simple spam checks: a field people never see, and a minimum time on the page */
+  function looksAutomated(form) { return form.elements.website.value !== '' || Date.now() - openedAt < 3000; }
+
+  /* The fake entries so far used names like "fJiFxGwyOjAaLCJaDjqcHYTS": long, no
+     spaces, capitals scattered through the word */
+  function looksRandom(name) { return /^[A-Za-z]{14,}$/.test(name) && (name.match(/[a-z][A-Z]/g) || []).length >= 3; }
+
+  /* Google does not let a website read its reply, so a network failure can be
+     shown but a rejected entry cannot. The thank-you text gives an email fallback. */
+  function send(form, answers, err) {
+    if (looksAutomated(form)) {
+      err.textContent = 'Please wait a moment and try again, or email us at ' + EMAIL + '.';
+      return;
+    }
+    if (looksRandom(answers.name)) { err.textContent = 'Please check your name and add a space between first and last names, or email us at ' + EMAIL + '.'; return; }
+    err.textContent = '';
+    var data = new URLSearchParams();
+    Object.keys(answers).forEach(function (k) {
+      [].concat(answers[k]).forEach(function (v) { data.append(GOOGLE_FORM.entries[k] || k, v); });
+    });
+    var btn = form.querySelector('button[type="submit"]');
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Sending…';
+    fetch(GOOGLE_FORM.actionUrl, { method: 'POST', mode: 'no-cors', body: data }).then(function () {
+      var ok = document.getElementById(form.getAttribute('data-success'));
+      if (window.gtag) window.gtag('event', 'generate_lead', { form_name: form.id });
+      form.reset();
+      ok.style.display = 'block';
+      ok.scrollIntoView({ block: 'center' });
+      ok.focus({ preventScroll: true });
+    }, function () {
+      err.textContent = 'Sorry, that didn\'t send. Your answers are still here. Please try again or email us at ' + EMAIL + '.';
+    }).then(function () { btn.disabled = false; btn.textContent = label; });
   }
-  function sendToGoogle(cfg, fields) {
-    var url = new URL(cfg.actionUrl);
-    Object.keys(fields).forEach(function (k) { if (cfg.entries[k]) url.searchParams.append(cfg.entries[k], fields[k]); });
-    return fetch(url.toString(), { method: 'POST', mode: 'no-cors' });
-  }
-  function done(form) {
-    var ok = document.getElementById(form.getAttribute('data-success'));
-    form.reset();
-    if (ok) { ok.style.display = 'block'; ok.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  }
+  function val(form, name) { return form.elements[name].value.trim(); }
+  var OTHER = GOOGLE_FORM.entries.services + '.other_option_response';
 
   var enquiry = document.getElementById('enquiryForm');
   if (enquiry) enquiry.addEventListener('submit', function (e) {
     e.preventDefault();
     var err = document.getElementById('enquiryError');
-    var cfg = GOOGLE_FORMS.enquiry;
-    var el = enquiry.elements;
     var services = Array.prototype.filter.call(enquiry.querySelectorAll('input[name="services"]'), function (c) { return c.checked; }).map(function (c) { return c.value; });
-    var other = el.servicesOther.value.trim();
+    var other = val(enquiry, 'servicesOther');
     if (other && services.indexOf('__other_option__') === -1) services.push('__other_option__');
     if (!services.length) { err.textContent = 'Please choose at least one service.'; return; }
-    if (services.indexOf('__other_option__') !== -1 && !other) { err.textContent = 'Please tell us which other service you need.'; el.servicesOther.focus(); return; }
-    err.textContent = '';
+    if (services.indexOf('__other_option__') !== -1 && !other) { err.textContent = 'Please tell us which other service you need.'; enquiry.elements.servicesOther.focus(); return; }
 
     /* The Google Form has no package or sector question, so they go in front of the goals */
     var extra = [];
-    if (el['package'].value) extra.push('Package: ' + el['package'].value);
-    if (el.sector.value) extra.push('Sector: ' + el.sector.value);
-    var goals = (extra.length ? extra.join(' | ') + '\n\n' : '') + el.goals.value.trim();
-
-    var data = new URLSearchParams();
-    data.append(cfg.entries.name, el.name.value.trim());
-    data.append(cfg.entries.company, el.company.value.trim());
-    data.append(cfg.entries.email, el.email.value.trim());
-    data.append(cfg.entries.phone, el.phone.value.trim());
-    services.forEach(function (v) { data.append(cfg.entries.services, v); });
-    if (other) data.append(cfg.entries.services + '.other_option_response', other);
-    data.append(cfg.entries.goals, goals);
-    data.append(cfg.entries.budget, el.budget.value);
-    data.append(cfg.entries.timeline, el.timeline.value);
-
-    var btn = enquiry.querySelector('button[type="submit"]');
-    btn.disabled = true; btn.textContent = 'Sending…';
-    fetch(cfg.actionUrl, { method: 'POST', mode: 'no-cors', body: data })
-      .then(function () { done(enquiry); })
-      .catch(function () {
-        err.textContent = 'Sorry, that didn\'t send. Please email us at ' + EMAIL + '.';
-      })
-      .then(function () { btn.disabled = false; btn.textContent = 'Send enquiry →'; });
+    if (val(enquiry, 'package')) extra.push('Package: ' + val(enquiry, 'package'));
+    if (val(enquiry, 'sector')) extra.push('Sector: ' + val(enquiry, 'sector'));
+    var answers = {
+      name: val(enquiry, 'name'), company: val(enquiry, 'company'), email: val(enquiry, 'email'),
+      phone: val(enquiry, 'phone') || 'Not given', services: services,
+      goals: (extra.length ? extra.join(' | ') + '\n\n' : '') + val(enquiry, 'goals'),
+      budget: val(enquiry, 'budget'), timeline: val(enquiry, 'timeline')
+    };
+    if (other) answers[OTHER] = other;
+    send(enquiry, answers, err);
   });
 
   var fund = document.getElementById('fundForm');
   if (fund) fund.addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = fieldsOf(fund);
-    var cfg = GOOGLE_FORMS.fund;
-    if (cfg.actionUrl) { sendToGoogle(cfg, f).then(function () { done(fund); }, function () { done(fund); }); return; }
-    var body = 'Name: ' + f.name + '\nEmail: ' + f.email + '\nProject title: ' + f.projectTitle +
-      '\nFormat: ' + f.format + '\nStage: ' + f.stage + '\n\nSynopsis:\n' + f.synopsis;
-    window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Film submission: ' + f.projectTitle) +
-      '&body=' + encodeURIComponent(body);
-    done(fund);
+    var answers = {
+      name: val(fund, 'name'), company: 'FILM SUBMISSION: ' + val(fund, 'projectTitle'), email: val(fund, 'email'),
+      phone: 'Not given', services: ['__other_option__'],
+      goals: 'Format: ' + val(fund, 'format') + ' | Stage: ' + val(fund, 'stage') + '\n\nSynopsis:\n' + val(fund, 'synopsis'),
+      budget: 'Other', timeline: 'Other'
+    };
+    answers[OTHER] = 'Film submission';
+    send(fund, answers, document.getElementById('fundError'));
   });
 })();
 
@@ -202,7 +167,7 @@
   root.classList.add('motion');
 
   /* Single blocks that rise on their own */
-  var singles = '.section .tag, .section .h2, .section .lead, .head-row, .strip, .community-grid, .films-band, .fund-left, .fund-right, .contact-inner > *, .cta-inner > *, .faq-inner > *, .band .h2, .band .tag, .partner-filters, .small-note';
+  var singles = '.section .tag, .section .h2, .section .lead, .head-row, .community-grid, .films-band, .fund-left, .fund-right, .contact-inner > *, .cta-inner > *, .faq-inner > *, .band .h2, .band .tag, .small-note';
   /* Groups whose children arrive one after another */
   var groups = '.tiles, .services, .partners, .packages, .video-grid';
 
@@ -248,10 +213,4 @@
     });
   });
 
-  /* Partner filters hide cards with display:none; keep revealed state */
-  Array.prototype.forEach.call(document.querySelectorAll('.partner-filters button'), function (b) {
-    b.addEventListener('click', function () {
-      Array.prototype.forEach.call(document.querySelectorAll('.partner'), function (p) { p.classList.add('in'); });
-    });
-  });
 })();

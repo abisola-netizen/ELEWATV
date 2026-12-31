@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elewatv.com/sitemap.xml
