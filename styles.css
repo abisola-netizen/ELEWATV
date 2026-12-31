@@ -325,3 +325,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .photos .third{grid-column:span 4}
 .photos .tall{grid-column:span 3;aspect-ratio:2/3}
 @media (max-width:700px){.photos{gap:10px}.photos .half,.photos .third{grid-column:span 12}.photos .tall{grid-column:span 6}}
+
+.offer.wide{grid-column:1/-1}.offer.wide img{aspect-ratio:5/2}
+@media (max-width:600px){.offer.wide img{aspect-ratio:3/2}}
+.hero-reel{flex:1 1 360px;min-width:0;max-width:480px;position:relative}
+.hero-reel video{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:var(--ink)}
+.hero-reel button{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border:0;background:var(--ink);color:var(--bg);font-size:16px;cursor:pointer}

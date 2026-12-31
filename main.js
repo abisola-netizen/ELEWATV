@@ -34,6 +34,19 @@
   var track = document.querySelector('.ticker-track');
   if (track) track.innerHTML += track.innerHTML;
 
+  /* ================= HOMEPAGE REEL (silent; stays still for reduced motion) ================= */
+  var reel = document.getElementById('reel'), rt = document.getElementById('reelToggle');
+  if (reel && rt) {
+    var sync = function () {
+      rt.textContent = reel.paused ? '▶' : '❚❚';
+      rt.setAttribute('aria-label', reel.paused ? 'Play showreel' : 'Pause showreel');
+    };
+    var start = function () { reel.muted = true; var p = reel.play(); if (p && p.catch) p.catch(sync); };
+    reel.addEventListener('play', sync); reel.addEventListener('pause', sync);
+    rt.addEventListener('click', function () { if (reel.paused) start(); else reel.pause(); });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+  }
+
   /* ================= VIDEOS ================= */
   var modal = document.getElementById('videoModal');
   var frame = modal ? modal.querySelector('.frame') : null;
