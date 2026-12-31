@@ -62,11 +62,27 @@
   function closeVideo() {
     if (!modal || !modal.classList.contains('open')) return;
     modal.classList.remove('open');
-    if (frame) frame.innerHTML = '';
+    if (frame) { frame.innerHTML = ''; frame.removeAttribute('style'); frame.parentNode.style.maxWidth = ''; }
     if (lastFocus) lastFocus.focus();
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-video]'), function (el) {
     el.addEventListener('click', function (e) { e.preventDefault(); openVideo(el.getAttribute('data-video')); });
+  });
+  /* Instagram videos open in the same player. Without it, or with ctrl/cmd-click, the link opens Instagram. */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ig]'), function (el) {
+    el.addEventListener('click', function (e) {
+      if (!modal || !frame || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      var ratio = parseFloat(el.getAttribute('data-ratio')), extra = 205; /* Instagram's own header and footer */
+      var w = Math.round(Math.max(280, Math.min(640, window.innerWidth - 40, (window.innerHeight - 130 - extra) / ratio)));
+      frame.parentNode.style.maxWidth = w + 'px';
+      frame.style.cssText = 'padding-top:0;background:#fff;height:' + Math.round(w * ratio + extra) + 'px';
+      frame.innerHTML = '<iframe src="https://www.instagram.com/' + el.getAttribute('data-ig') +
+        '/embed/" title="ELEWA TV video on Instagram" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
+      lastFocus = el;
+      modal.classList.add('open');
+      modal.querySelector('.video-close').focus();
+    });
   });
   if (modal) {
     modal.addEventListener('click', function (e) { if (e.target === modal) closeVideo(); });
