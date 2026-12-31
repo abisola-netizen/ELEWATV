@@ -331,3 +331,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .hero-reel{flex:1 1 360px;min-width:0;max-width:480px;position:relative}
 .hero-reel video{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:var(--ink)}
 .hero-reel button{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border:0;background:var(--ink);color:var(--bg);font-size:16px;cursor:pointer}
+a.video-card{text-decoration:none}a.video-card:hover{color:var(--bg)}
