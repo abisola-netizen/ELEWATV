@@ -317,4 +317,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 @media (max-width:800px){.offers{gap:36px 16px}.client{grid-template-columns:minmax(0,1fr)}.client div{justify-content:flex-start}}
 @media (max-width:600px){.offers{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:932px){.hero-media{max-width:480px}}
-.hero.hero-short:has(.hero-art) h1{font-size:clamp(30px,3.7vw,48px)}
+.hero:has(.hero-art) h1{font-size:clamp(30px,3.7vw,48px)}
