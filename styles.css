@@ -318,3 +318,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 @media (max-width:600px){.offers{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:932px){.hero-media{max-width:480px}}
 .hero:has(.hero-art) h1{font-size:clamp(30px,3.7vw,48px)}
+
+.photos{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.photos img{width:100%;height:100%;object-fit:cover;aspect-ratio:22/17}
+.photos .half{grid-column:span 6}
+.photos .third{grid-column:span 4}
+.photos .tall{grid-column:span 3;aspect-ratio:2/3}
+@media (max-width:700px){.photos{gap:10px}.photos .half,.photos .third{grid-column:span 12}.photos .tall{grid-column:span 6}}
